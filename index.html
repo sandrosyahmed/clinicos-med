@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ClinicOS — Medical &amp; Dental EHR, Odontogram &amp; E-Prescription Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root{
+      --bg:#F4F8FA; --surface:#FFFFFF; --subtle:#EAF2F5; --border:#D5E4EA;
+      --navy:#0F172A; --teal:#0D9488; --teal-dark:#0F766E; --teal-soft:#CCFBF1;
+      --sky:#0284C7; --ink:#0F172A; --muted:#52667A;
+      --ok:#059669; --warn:#D97706; --danger:#DC2626;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo','Plus Jakarta Sans',system-ui,sans-serif;min-height:100vh;display:flex;overflow-x:hidden}
+    body.sb-open{overflow:hidden}
+    .sb-backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);z-index:900}
+    .sb-backdrop.open{display:block}
+
+    .sidebar{width:274px;flex-shrink:0;background:var(--navy);color:#F8FAFC;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:50}
+    .sb-head{padding:18px 16px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .brand{display:flex;align-items:center;gap:11px}
+    .brand-mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#14B8A6,#0284C7);color:#fff;display:grid;place-items:center;font-weight:900;font-size:20px}
+    .brand-name{font-family:'Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+    .brand-sub{font-size:10px;color:#5EEAD4;font-weight:700}
+    .sb-close{display:none;width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;align-items:center;justify-content:center;cursor:pointer}
+
+    .role-box{margin:12px 14px 6px;padding:10px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid rgba(94,234,212,.25)}
+    .role-box label{color:#94A3B8;font-size:10px;margin:0 0 5px}
+    .role-box select{background:#1E293B;color:#fff;border:1px solid #334155;padding:7px 9px;font-size:12px}
+
+    .sb-nav{padding:10px 12px;flex:1;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+    .nav-btn{width:100%;border:0;background:transparent;color:#CBD5E1;padding:11px 12px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:start;transition:.15s}
+    .nav-btn .l{display:flex;align-items:center;gap:10px}
+    .nav-btn svg{width:17px;height:17px}
+    .nav-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+    .nav-btn.active{background:var(--teal);color:#fff;font-weight:800}
+    .sb-foot{padding:12px 16px;border-top:1px solid rgba(255,255,255,.1);font-size:11px;color:#94A3B8;display:flex;justify-content:space-between}
+
+    .main{flex:1;min-width:0;display:flex;flex-direction:column}
+    .topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:12px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .topbar h1{margin:0;font-size:17px;font-weight:900;color:var(--navy)}
+    .topbar small{font-size:11px;color:var(--muted);display:block}
+    .content{padding:20px 22px 72px;max-width:1380px;width:100%;margin:0 auto}
+    .view{display:none}.view.active{display:block}
+
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:14px;margin-bottom:18px}
+    .kpi{background:var(--surface);border:1px solid var(--border);border-inline-start:4px solid var(--teal);border-radius:14px;padding:15px}
+    .kpi.sky{border-inline-start-color:var(--sky)}
+    .kpi.warn{border-inline-start-color:var(--warn)}
+    .kpi small{font-size:11px;color:var(--muted);font-weight:700}
+    .kpi b{font-size:23px;color:var(--navy);display:block;margin-top:4px}
+
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px}
+    .card-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+    .card-h h2{margin:0;font-size:15px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:8px}
+    .card-h h2 svg{color:var(--teal);width:18px;height:18px}
+    .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+
+    .btn{padding:8px 14px;border-radius:10px;border:0;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+    .btn svg{width:15px;height:15px}
+    .btn-teal{background:var(--teal);color:#fff}
+    .btn-teal:hover{background:var(--teal-dark)}
+    .btn-navy{background:var(--navy);color:#fff}
+    .btn-sec{background:#fff;color:var(--navy);border:1px solid var(--border)}
+    .btn-danger{background:#FEF2F2;color:var(--danger);border:1px solid #FECACA}
+    .btn-sm{padding:6px 10px;font-size:11px;border-radius:8px}
+
+    .badge{font-size:10px;font-weight:800;padding:3px 9px;border-radius:99px;display:inline-block}
+    .b-ok{background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0}
+    .b-warn{background:#FFFBEB;color:#92400E;border:1px solid #FDE68A}
+    .b-danger{background:#FEF2F2;color:#991B1B;border:1px solid #FECACA}
+    .b-teal{background:var(--teal-soft);color:var(--teal-dark)}
+
+    label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin:8px 0 4px}
+    input,select,textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:#F8FAFC;color:var(--ink);font-family:inherit;font-size:12px}
+    input:focus,select:focus,textarea:focus{outline:2px solid rgba(13,148,136,.3);border-color:var(--teal)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th,td{padding:10px 8px;border-bottom:1px solid var(--subtle);text-align:start}
+    th{background:#F8FAFC;color:var(--muted);font-size:11px}
+
+    /* Allergy Alert Red Banner */
+    .allergy-banner{background:#FEF2F2;border:1.5px solid #EF4444;color:#991B1B;border-radius:12px;padding:11px 14px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+
+    /* Interactive 32-Tooth FDI Odontogram */
+    .jaw{display:grid;grid-template-columns:repeat(16,minmax(28px,1fr));gap:5px;margin:8px 0;direction:ltr}
+    .tooth{border:1.5px solid var(--border);background:#fff;border-radius:9px;padding:7px 2px;text-align:center;cursor:pointer;font-size:11px;font-weight:800;transition:.14s;user-select:none}
+    .tooth:hover{border-color:var(--teal);transform:translateY(-2px)}
+    .tooth small{display:block;font-size:8px;font-weight:700;margin-top:2px}
+    .t-healthy{background:#fff;color:var(--navy)}
+    .t-caries{background:#FEF2F2;border-color:#EF4444;color:#B91C1C}
+    .t-rct{background:#FFFBEB;border-color:#F59E0B;color:#B45309}
+    .t-crown{background:#E0F2FE;border-color:#0284C7;color:#0369A1}
+    .t-implant{background:#ECFDF5;border-color:#10B981;color:#047857}
+    .t-missing{background:#E2E8F0;border-color:#94A3B8;color:#475569;text-decoration:line-through}
+
+    .toasts{position:fixed;bottom:20px;inset-inline-end:20px;z-index:1200;display:flex;flex-direction:column;gap:8px}
+    .toast{background:var(--navy);color:#fff;border-inline-start:4px solid var(--teal);padding:10px 16px;border-radius:11px;font-size:12px;font-weight:700;box-shadow:0 10px 26px rgba(15,23,42,.28)}
+
+    .mob-btn{display:none}
+    @media(max-width:960px){
+      .mob-btn,.sb-close{display:inline-flex}
+      .sidebar{position:fixed;inset-block:0;inset-inline-start:0;width:min(300px,86vw);z-index:950;transform:translateX(105%);transition:transform .24s ease;box-shadow:-12px 0 36px rgba(0,0,0,.4)}
+      .sidebar.open{transform:translateX(0)}
+      .row,.row-3{grid-template-columns:1fr}
+      .jaw{grid-template-columns:repeat(8,1fr)}
+    }
+  </style>
+</head>
+<body>
+<div class="sb-backdrop" id="sbBackdrop" onclick="closeSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sb-head">
+    <div class="brand">
+      <div class="brand-mark">+</div>
+      <div>
+        <div class="brand-name">ClinicOS</div>
+        <div class="brand-sub">MEDICAL &amp; DENTAL EHR</div>
+      </div>
+    </div>
+    <button class="sb-close" type="button" onclick="closeSidebar()" aria-label="إغلاق"><i data-lucide="x"></i></button>
+  </div>
+
+  <div class="role-box">
+    <label>واجهة العمل الحالية (Role View)</label>
+    <select id="roleSel" onchange="toast('تم التبديل إلى واجهة: '+this.options[this.selectedIndex].text)">
+      <option value="doctor">👨‍⚕️ شاشة الطبيب (EHR · Odontogram · Rx)</option>
+      <option value="reception">🩺 شاشة المساعد / الفرز (Triage &amp; Vitals)</option>
+      <option value="billing">🧾 شاشة المحاسبة والتقسيط (Billing &amp; Lab)</option>
+    </select>
+  </div>
+
+  <nav class="sb-nav">
+    <button class="nav-btn active" data-v="queue"><span class="l"><i data-lucide="stethoscope"></i><span>قائمة الانتظار والعلامات الحيوية</span></span></button>
+    <button class="nav-btn" data-v="ehr"><span class="l"><i data-lucide="file-heart"></i><span>ملف المريض ومخطط الأسنان (FDI)</span></span></button>
+    <button class="nav-btn" data-v="rx"><span class="l"><i data-lucide="pill"></i><span>الروشتة الإلكترونية (E-Rx PDF)</span></span></button>
+    <button class="nav-btn" data-v="plans"><span class="l"><i data-lucide="clipboard-check"></i><span>خطط العلاج والمعمل والتقسيط</span></span></button>
+  </nav>
+
+  <div class="sb-foot">
+    <span>ClinicOS Open EHR v2.0</span>
+    <a href="https://github.com/sandrosyahmed/clinicos-med" target="_blank" style="color:#5EEAD4;text-decoration:none;font-weight:800">GitHub ↗</a>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="btn btn-sec btn-sm mob-btn" type="button" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
+      <div>
+        <h1 id="pgTitle">قائمة الانتظار والفرز الطبي — ClinicOS</h1>
+        <small>علامات حيوية · تنبيهات الحساسية الدوائية · مخطط 32 سِنّ تفاعلي FDI · روشتة PDF · متابعة المعمل والتقسيط</small>
+      </div>
+    </div>
+    <button class="btn btn-teal btn-sm" type="button" onclick="exportClinicJson()"><i data-lucide="download"></i> نسخة احتياطية للملفات</button>
+  </div>
+
+  <div class="content">
+    <!-- 1. TRIAGE & WAITING ROOM QUEUE -->
+    <section id="view-queue" class="view active">
+      <div class="kpi-grid" id="qKpis"></div>
+      <div class="card">
+        <div class="card-h"><h2><i data-lucide="user-plus"></i> تسجيل وصول مريض + العلامات الحيوية (Assistant Triage)</h2></div>
+        <form onsubmit="addToQueue(event)" class="row-3">
+          <div><label>اسم المريض</label><input id="qName" required placeholder="مثال: د. هاني عبد الرحمن" /></div>
+          <div><label>رقم الواتساب</label><input id="qPhone" required placeholder="2010xxxxxxxx" /></div>
+          <div><label>الضغط / النبض / الحرارة</label><input id="qVitals" value="BP 120/80 · HR 74 · 36.8°C" /></div>
+          <div><label>الشكوى / سبب الزيارة</label><input id="qReason" required placeholder="ألم ضرس خلفي / كشف دوري / تقويم" /></div>
+          <div><label>الحساسية أو الأمراض المزمنة</label><input id="qAllergy" placeholder="مثال: حساسية بنسلين / سكري (أو لا يوجد)" value="لا يوجد" /></div>
+          <div style="display:flex;align-items:flex-end"><button type="submit" class="btn btn-teal" style="width:100%;justify-content:center">إضافة لقائمة انتظار الطبيب</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>قائمة انتظار اليوم الحية</h2></div>
+        <div style="overflow:auto">
+          <table><thead><tr><th>الدور</th><th>المريض</th><th>العلامات الحيوية</th><th>الشكوى</th><th>تنبيهات طبية</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="queueBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PATIENT EHR + 32-TOOTH FDI ODONTOGRAM + SOAP NOTES -->
+    <section id="view-ehr" class="view">
+      <div class="card">
+        <div class="card-h">
+          <h2><i data-lucide="file-heart"></i> الملف الطبي ومخطط الأسنان التفاعلي (32-Tooth FDI Odontogram)</h2>
+          <select id="ehrPatientSel" onchange="renderEhr()" style="width:auto;min-width:240px"></select>
+        </div>
+        <div id="allergyAlertHost"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:11px;font-weight:700">
+          <span>اضغط على أي سِنّ لتغيير حالته:</span>
+          <span class="badge b-ok">سليم</span>
+          <span class="badge b-danger">تسوس (Caries)</span>
+          <span class="badge b-warn">علاج عصب (RCT)</span>
+          <span class="badge b-teal">طربوش (Crown)</span>
+          <span class="badge b-ok">زراعة (Implant)</span>
+        </div>
+        <div style="font-size:11px;font-weight:800;color:var(--muted)">الفك العلوي (Upper Arch — FDI 18→11 | 21→28)</div>
+        <div class="jaw" id="upperJaw"></div>
+        <div style="font-size:11px;font-weight:800;color:var(--muted);margin-top:10px">الفك السفلي (Lower Arch — FDI 48→41 | 31→38)</div>
+        <div class="jaw" id="lowerJaw"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2><i data-lucide="file-text"></i> تدوين ملاحظات الزيارة الطبية (SOAP Clinical Note)</h2></div>
+        <form onsubmit="saveSoap(event)" class="row">
+          <div><label>S — شكوى المريض (Subjective)</label><input id="soapS" required placeholder="ألم شديد مع البارد في الضرس العلوي الأيمن #16" /></div>
+          <div><label>O — الفحص والأشعة (Objective)</label><input id="soapO" required placeholder="تسوس عميق واصل للعصب مع التهاب خفيف باللثة" /></div>
+          <div><label>A — التشخيص (Assessment)</label><input id="soapA" required placeholder="Irreversible Pulpitis — Tooth #16" /></div>
+          <div><label>P — خطة العلاج (Plan)</label><input id="soapP" required placeholder="جلسة سحب عصب + حشو مؤقت + طربوش زيركون بعد 7 أيام" /></div>
+          <button type="submit" class="btn btn-teal" style="grid-column:span 2;justify-content:center">حفظ ملاحظة SOAP في سجل المريض</button>
+        </form>
+        <div id="soapHistory" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <!-- 3. E-PRESCRIPTION (Rx) WITH ALLERGY CHECK & PDF -->
+    <section id="view-rx" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-h"><h2><i data-lucide="pill"></i> إصدار روشتة إلكترونية (E-Rx) + فحص الحساسية الدوائية</h2></div>
+          <form onsubmit="addRxItem(event)">
+            <label>المريض</label>
+            <select id="rxPatient" onchange="renderRx()"></select>
+            <div id="rxSafetyWarn"></div>
+            <div class="row">
+              <div><label>اسم الدواء والتركيز</label><input id="rxDrug" required placeholder="مثال: Augmentin 1g أو Ibuprofen 400mg" /></div>
+              <div><label>الجرعة والمدة</label><input id="rxDose" required placeholder="قرص كل 12 ساعة لمدة 5 أيام بعد الأكل" /></div>
+            </div>
+            <button type="submit" class="btn btn-teal" style="width:100%;margin-top:12px;justify-content:center">+ إضافة الدواء للروشتة</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-h">
+            <h2><i data-lucide="printer"></i> معاينة الروشتة الجاهزة للطباعة / واتساب</h2>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-navy btn-sm" onclick="printRx()">طباعة PDF</button>
+              <button class="btn btn-teal btn-sm" onclick="sendRxWa()">إرسال واتساب</button>
+            </div>
+          </div>
+          <div id="rxPreviewList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TREATMENT PLANS, DENTAL LAB ORDERS & INSTALLMENTS -->
+    <section id="view-plans" class="view">
+      <div class="card">
+        <div class="card-h"><h2><i data-lucide="clipboard-check"></i> خطط العلاج، أوامر المعمل (Lab Orders) والتقسيط</h2></div>
+        <div style="overflow:auto">
+          <table><thead><tr><th>المريض</th><th>خطة العلاج</th><th>حالة المعمل (Lab)</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th>إجراء</th></tr></thead><tbody id="plansBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toasts" id="toastHost"></div>
+
+<script>
+const KEY = 'clinicos_ehr_v2';
+const UPPER = [18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28];
+const LOWER = [48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+const STATES = ['healthy','caries','rct','crown','implant','missing'];
+const STATE_AR = {healthy:'سليم', caries:'تسوس', rct:'عصب', crown:'طربوش', implant:'زراعة', missing:'مخلوع'};
+
+const SEED = {
+  patients: [
+    {id:'P-101', name:'مريم عادل منصور', phone:'201001112233', vitals:'BP 118/76 · HR 72 · 36.7°C', reason:'متابعة طربوش زيركون #16', allergy:'حساسية بنسلين (Penicillin / Augmentin)', status:'IN_ROOM',
+      teeth:{16:'rct', 26:'crown', 36:'caries'},
+      soaps:[{date:'2026-12-27', s:'ألم خفيف عند المضغ', o:'حشو عصب مكتمل على #16', a:'Ready for Zirconia Crown', p:'أخذ مقاس وإرسال للمعمل'}],
+      rx:[{drug:'Clindamycin 300mg (بديل آمن للبنسلين)', dose:'كبسولة كل 8 ساعات لمدة 5 أيام'},{drug:'Ibuprofen 400mg', dose:'قرص عند اللزوم بعد الأكل'}]
+    },
+    {id:'P-102', name:'خالد محمود سليمان', phone:'201122334455', vitals:'BP 135/85 · HR 80 · 36.9°C', reason:'زراعة سِنّ #46', allergy:'ضغط مرتفع (Hypertension)', status:'WAITING',
+      teeth:{46:'implant', 14:'caries'}, soaps:[], rx:[]
+    },
+    {id:'P-103', name:'ندى طارق حسن', phone:'201299887766', vitals:'BP 115/70 · HR 68 · 36.6°C', reason:'تنظيف وتبييض ليزر', allergy:'لا يوجد', status:'WAITING',
+      teeth:{}, soaps:[], rx:[]
+    }
+  ],
+  plans: [
+    {id:'PL-1', patient:'مريم عادل منصور', phone:'201001112233', desc:'علاج عصب + طربوش زيركون #16', lab:'في معمل الشفاء (تسليم 30/12)', total:6500, paid:4000},
+    {id:'PL-2', patient:'خالد محمود سليمان', phone:'201122334455', desc:'زراعة ألماني كاملة #46', lab:'جاهز بالعيادة ✓', total:14000, paid:9000},
+    {id:'PL-3', patient:'ندى طارق حسن', phone:'201299887766', desc:'تنظيف جير + تبييض ليزر', lab:'لا يحتاج معمل', total:2500, paid:2500}
+  ]
+};
+
+let state = JSON.parse(localStorage.getItem(KEY) || JSON.stringify(SEED));
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+function toast(m){ const d=document.createElement('div'); d.className='toast'; d.textContent=m; toastHost.appendChild(d); setTimeout(()=>d.remove(),3200); }
+
+function openSidebar(){ sidebar.classList.add('open'); sbBackdrop.classList.add('open'); document.body.classList.add('sb-open'); }
+function closeSidebar(){ sidebar.classList.remove('open'); sbBackdrop.classList.remove('open'); document.body.classList.remove('sb-open'); }
+function toggleSidebar(){ sidebar.classList.contains('open') ? closeSidebar() : openSidebar(); }
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeSidebar(); });
+
+document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.nav-btn,.view').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); document.getElementById('view-'+b.dataset.v).classList.add('active');
+  pgTitle.textContent = b.querySelector('.l span').textContent + ' — ClinicOS';
+  closeSidebar(); renderAll();
+});
+
+function addToQueue(e){
+  e.preventDefault();
+  const id = 'P-' + (101 + state.patients.length);
+  state.patients.unshift({id, name:qName.value.trim(), phone:qPhone.value.trim(), vitals:qVitals.value.trim(), reason:qReason.value.trim(), allergy:qAllergy.value.trim()||'لا يوجد', status:'WAITING', teeth:{}, soaps:[], rx:[]});
+  save(); e.target.reset(); renderAll(); toast(`تم تسجيل المريض ${id} في قائمة الانتظار`);
+}
+function callPatient(id){
+  state.patients.forEach(p=>{ if(p.status==='IN_ROOM') p.status='DONE'; });
+  const p = state.patients.find(x=>x.id===id);
+  if(p){ p.status='IN_ROOM'; save(); renderAll(); toast(`تم استدعاء ${p.name} لغرفة الكشف`); }
+}
+function openEhrFor(id){
+  ehrPatientSel.value = id;
+  document.querySelector('.nav-btn[data-v="ehr"]').click();
+}
+
+function cycleTooth(pid, num){
+  const p = state.patients.find(x=>x.id===pid); if(!p) return;
+  const cur = p.teeth[num] || 'healthy';
+  p.teeth[num] = STATES[(STATES.indexOf(cur)+1) % STATES.length];
+  save(); renderEhr(); toast(`السن #${num}: ${STATE_AR[p.teeth[num]]}`);
+}
+
+function renderEhr(){
+  const p = state.patients.find(x=>x.id===ehrPatientSel.value) || state.patients[0];
+  if(!p) return;
+  const hasAllergy = p.allergy && p.allergy !== 'لا يوجد';
+  allergyAlertHost.innerHTML = hasAllergy
+    ? `<div class="allergy-banner">⚠️ تنبيه طبي هام — ${p.name}: ${p.allergy} &nbsp;|&nbsp; العلامات الحيوية: ${p.vitals}</div>`
+    : `<div style="font-size:12px;color:var(--ok);font-weight:700;margin-bottom:10px">✓ لا توجد حساسيات دوائية مسجلة — العلامات الحيوية: ${p.vitals}</div>`;
+
+  const renderJaw = (arr) => arr.map(n=>{
+    const st = p.teeth[n] || 'healthy';
+    return `<div class="tooth t-${st}" onclick="cycleTooth('${p.id}',${n})">${n}<small>${STATE_AR[st]}</small></div>`;
+  }).join('');
+  upperJaw.innerHTML = renderJaw(UPPER);
+  lowerJaw.innerHTML = renderJaw(LOWER);
+
+  soapHistory.innerHTML = p.soaps.length ? p.soaps.map(s=>`<div style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:#F8FAFC;font-size:12px">
+    <b>${s.date}</b> — <b>التشخيص:</b> ${s.a}<div style="color:var(--muted);margin-top:3px"><b>S:</b> ${s.s} | <b>O:</b> ${s.o} | <b>Plan:</b> ${s.p}</div></div>`).join('')
+    : '<div style="font-size:12px;color:var(--muted)">لا توجد ملاحظات SOAP مسجلة بعد لهذا المريض.</div>';
+}
+
+function saveSoap(e){
+  e.preventDefault();
+  const p = state.patients.find(x=>x.id===ehrPatientSel.value) || state.patients[0];
+  p.soaps.unshift({date:new Date().toISOString().slice(0,10), s:soapS.value, o:soapO.value, a:soapA.value, p:soapP.value});
+  save(); e.target.reset(); renderEhr(); toast('تم حفظ ملاحظة SOAP في ملف المريض');
+}
+
+function addRxItem(e){
+  e.preventDefault();
+  const p = state.patients.find(x=>x.id===rxPatient.value) || state.patients[0];
+  const drug = rxDrug.value.trim();
+  if(/penicillin|augmentin|amox/i.test(drug) && /بنسلين|penicillin/i.test(p.allergy||'')){
+    toast('⛔ تحذير أمان دوائي: المريض لديه حساسية بنسلين! اختر بديلاً آمناً مثل Clindamycin');
+    return;
+  }
+  p.rx.push({drug, dose:rxDose.value.trim()});
+  save(); rxDrug.value=''; rxDose.value=''; renderRx(); toast('تمت إضافة الدواء للروشتة الإلكترونية');
+}
+
+function renderRx(){
+  const p = state.patients.find(x=>x.id===rxPatient.value) || state.patients[0];
+  if(!p) return;
+  rxSafetyWarn.innerHTML = (p.allergy && p.allergy !== 'لا يوجد')
+    ? `<div class="allergy-banner" style="margin-top:8px">⚠️ فحص الأمان الدوائي نشط: ${p.allergy}</div>` : '';
+  rxPreviewList.innerHTML = p.rx.length ? p.rx.map((r,i)=>`<div style="padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+    <div><b>Rx #${i+1}: ${r.drug}</b><div style="font-size:11px;color:var(--muted)">${r.dose}</div></div>
+    <button class="btn btn-danger btn-sm" onclick="delRx('${p.id}',${i})">حذف</button></div>`).join('')
+    : '<div style="font-size:12px;color:var(--muted)">الروشتة فارغة — أضف الأدوية من النموذج.</div>';
+}
+function delRx(pid, idx){ const p=state.patients.find(x=>x.id===pid); if(p){ p.rx.splice(idx,1); save(); renderRx(); } }
+
+function printRx(){
+  const p = state.patients.find(x=>x.id===rxPatient.value) || state.patients[0];
+  const w = window.open('','_blank','width=600,height=700');
+  w.document.write(`<html dir="rtl"><body style="font-family:system-ui;padding:28px;color:#0F172A"><h2 style="border-bottom:3px solid #0D9488;padding-bottom:10px">ClinicOS — روشتة طبية إلكترونية (E-Prescription)</h2><p><b>المريض:</b> ${p.name} (${p.id}) &nbsp;|&nbsp; <b>التاريخ:</b> ${new Date().toLocaleDateString('ar-EG')}</p><p style="color:#B91C1C"><b>التنبيهات:</b> ${p.allergy}</p><hr><ul>${p.rx.map(r=>`<li style="margin:10px 0"><b>${r.drug}</b><br><small>${r.dose}</small></li>`).join('')}</ul><script>window.print();<\/script></body></html>`);
+}
+function sendRxWa(){
+  const p = state.patients.find(x=>x.id===rxPatient.value) || state.patients[0];
+  const txt = `روشتة طبية من ClinicOS للمريض ${p.name}:\n` + p.rx.map((r,i)=>`${i+1}. ${r.drug} — ${r.dose}`).join('\n');
+  window.open(`https://wa.me/${p.phone}?text=${encodeURIComponent(txt)}`, '_blank');
+}
+
+function collectInstallment(id){
+  const pl = state.plans.find(x=>x.id===id);
+  if(pl){ pl.paid = pl.total; save(); renderAll(); toast(`تم تحصيل كامل المتبقي لـ ${pl.patient}`); }
+}
+function exportClinicJson(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download='clinicos-ehr-backup.json'; a.click(); toast('تم تحميل نسخة احتياطية لملفات العيادة'); }
+
+function renderAll(){
+  const waiting = state.patients.filter(p=>p.status==='WAITING').length;
+  const due = state.plans.reduce((s,x)=>s+Math.max(0,x.total-x.paid),0);
+  const collected = state.plans.reduce((s,x)=>s+x.paid,0);
+  qKpis.innerHTML = [
+    ['مرضى في الانتظار الآن', waiting, ''],
+    ['إجمالي الملفات الطبية النشطة', state.patients.length, 'sky'],
+    ['تحصيلات العيادة المسجلة', collected.toLocaleString()+' EGP', ''],
+    ['أقساط متبقية على المرضى', due.toLocaleString()+' EGP', 'warn']
+  ].map(([l,v,c])=>`<div class="kpi ${c}"><small>${l}</small><b>${v}</b></div>`).join('');
+
+  queueBody.innerHTML = state.patients.map(p=>`<tr>
+    <td><b>${p.id}</b></td><td><b>${p.name}</b></td><td style="font-size:11px">${p.vitals}</td><td>${p.reason}</td>
+    <td><span class="badge ${p.allergy && p.allergy!=='لا يوجد'?'b-danger':'b-ok'}">${p.allergy||'لا يوجد'}</span></td>
+    <td><span class="badge ${p.status==='IN_ROOM'?'b-teal':p.status==='DONE'?'b-ok':'b-warn'}">${p.status==='IN_ROOM'?'داخل الكشف':p.status==='DONE'?'تم الكشف':'في الانتظار'}</span></td>
+    <td style="display:flex;gap:5px;flex-wrap:wrap">
+      <button class="btn btn-teal btn-sm" onclick="callPatient('${p.id}')">استدعاء</button>
+      <button class="btn btn-sec btn-sm" onclick="openEhrFor('${p.id}')">ملف الأسنان</button>
+    </td></tr>`).join('');
+
+  const curEhr = ehrPatientSel.value || state.patients[0]?.id;
+  const curRx = rxPatient.value || state.patients[0]?.id;
+  const opts = state.patients.map(p=>`<option value="${p.id}">${p.name} (${p.id})</option>`).join('');
+  ehrPatientSel.innerHTML = opts; ehrPatientSel.value = curEhr;
+  rxPatient.innerHTML = opts; rxPatient.value = curRx;
+
+  plansBody.innerHTML = state.plans.map(pl=>{
+    const rem = Math.max(0, pl.total - pl.paid);
+    return `<tr><td><b>${pl.patient}</b></td><td>${pl.desc}</td><td><span class="badge b-teal">${pl.lab}</span></td><td>${pl.total.toLocaleString()}</td><td style="color:var(--ok)"><b>${pl.paid.toLocaleString()}</b></td><td style="color:${rem>0?'var(--danger)':'var(--muted)'}"><b>${rem.toLocaleString()}</b></td>
+    <td style="display:flex;gap:5px;flex-wrap:wrap">${rem>0?`<button class="btn btn-teal btn-sm" onclick="collectInstallment('${pl.id}')">تحصيل المتبقي</button>`:'<span class="badge b-ok">خالص</span>'}
+    <a class="btn btn-sec btn-sm" target="_blank" href="https://wa.me/${pl.phone}?text=${encodeURIComponent('أهلاً '+pl.patient+' 🩺 تذكير بموعد المتابعة الدورية في ClinicOS — نرحب بك في أي وقت!')}">تذكير متابعة</a></td></tr>`;
+  }).join('');
+
+  renderEhr();
+  renderRx();
+  lucide.createIcons();
+}
+renderAll();
+</script>
+</body>
+</html>
